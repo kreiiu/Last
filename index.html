@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POOKIE QUEST: RPG FINALE ANIMATED</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+/* 1. RPG PIXEL ENGINE */
+:root {
+  --sky-gradient-start: #87ceeb;
+  --sky-gradient-end: #ffd1dc;
+  --grass: #4cd964;
+  --p-skin: #ffdbac;
+  --p-hair: #4d2d18;
+  --j-hair: #ff69b4;
+  --p-clothes: #2980b9;
+  --j-clothes: #8e44ad;
+}
+
+* { box-sizing: border-box; image-rendering: pixelated; }
+body, html { margin:0; padding:0; width:100%; height:100%; overflow:hidden; font-family: 'Press Start 2P', cursive; background:#000; }
+
+/* 2. SKY AND SCENERY */
+#stage { position:relative; width:100%; height:100%; background: linear-gradient(var(--sky-gradient-start), var(--sky-gradient-end)); overflow:hidden; transition:1s; animation: skyShift 20s ease-in-out infinite alternate; }
+
+/* Grass */
+.floor { position:absolute; bottom:0; width:100%; height:35vh; background: var(--grass); border-top: 10px solid #2d9e3a; z-index:5; }
+
+/* Clouds */
+.cloud { position:absolute; background: #fff; width:120px; height:40px; border-radius:50%; opacity:0.9; animation: drift 35s linear infinite; }
+@keyframes drift { from {left:-150px;} to {left:110vw;} }
+
+/* Birds */
+.bird { position:absolute; font-size:20px; animation: fly 15s linear infinite alternate; }
+@keyframes fly { 0% {transform:translateX(-100px) translateY(0) rotate(0deg);} 50% {transform:translateX(50vw) translateY(-20px) rotate(10deg);} 100% {transform:translateX(110vw) translateY(0) rotate(0deg);} }
+
+/* Sky color shift */
+@keyframes skyShift { 0% {background: linear-gradient(#87ceeb,#ffd1dc);} 50% {background: linear-gradient(#a2d2ff,#ffe0f0);} 100% {background: linear-gradient(#87ceeb,#ffd1dc);} }
+
+/* Trees */
+.tree { position:absolute; bottom:35vh; width:20px; height:120px; background:#5d4037; border:2px solid #000; z-index:4; }
+.tree::after { content:''; position:absolute; top:-60px; left:-40px; width:100px; height:80px; background:#2e7d32; border-radius:50%; border:2px solid #000; }
+
+/* Falling leaves */
+.leaf { position:absolute; font-size:15px; color:#ff4500; animation: fall 5s linear infinite, sway 2s ease-in-out infinite alternate; }
+@keyframes fall { 0% { transform: translateY(-50px) rotate(0deg); opacity:1; } 100% { transform: translateY(100vh) rotate(360deg); opacity:0; } }
+@keyframes sway { 0% { transform: translateX(0px) rotate(0deg);} 50% { transform: translateX(8px) rotate(15deg);} 100% { transform: translateX(0px) rotate(0deg);} }
+
+/* 3. RPG CHARACTER DESIGN */
+.sprite { position:absolute; width:100px; height:150px; bottom:35vh; transition:0.4s cubic-bezier(0.18,0.89,0.32,1.28); z-index:10; animation: idleBounce 1s ease-in-out infinite alternate; }
+
+/* Idle animation */
+@keyframes idleBounce { 0% { transform: translateY(0px);} 50% { transform: translateY(-5px);} 100% { transform: translateY(0px);} }
+
+/* Pookie RPG Man */
+#p-spr { left:15%; }
+.p-hair { position:absolute; top:-10px; left:20px; width:60px; height:30px; background:var(--p-hair); border-radius:50% 50% 10% 10%; border:2px solid #000; }
+.p-head { position:absolute; top:20px; left:20px; width:60px; height:60px; background:var(--p-skin); border-radius:50%; border:2px solid #000; }
+.p-eyes { position:absolute; top:40px; left:30px; display:flex; gap:10px; }
+.p-eye { width:10px; height:10px; background:#000; border-radius:50%; }
+.p-body { position:absolute; top:80px; left:15px; width:70px; height:70px; background:var(--p-clothes); border:2px solid #000; border-radius:10px; }
+
+/* Juri RPG Woman */
+#j-spr { right:15%; }
+.j-hair { position:absolute; top:0px; left:15px; width:70px; height:100px; background:var(--j-hair); border-radius:30px 30px 10px 10px; border:2px solid #000; z-index:-1; }
+.j-head { position:absolute; top:20px; left:20px; width:60px; height:60px; background:var(--p-skin); border-radius:50%; border:2px solid #000; }
+.j-eyes { position:absolute; top:40px; left:30px; display:flex; gap:10px; }
+.j-eye { width:10px; height:10px; background:#000; border-radius:50%; }
+.j-body { position:absolute; top:80px; left:15px; width:70px; height:70px; background:var(--j-clothes); border:2px solid #000; border-radius:15px; }
+
+/* 4. UI */
+#ui { position:absolute; bottom:20px; left:50%; transform:translateX(-50%); width:90%; max-width:650px; background:#fff; border:8px solid #000; padding:20px; z-index:100; box-shadow:10px 10px 0 #000; }
+.msg { font-size:10px; color:#000; line-height:1.8; min-height:75px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px; }
+button { font-family:'Press Start 2P', cursive; padding:12px; border:4px solid #000; background:#fff; cursor:pointer; font-size:8px; }
+button:hover { background:#ffff00; }
+
+/* 5. BOOT SCREEN */
+#boot-screen { position:fixed; inset:0; background:#000; z-index:1000; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.loading-bar { width:200px; height:20px; border:4px solid #fff; margin-top:20px; }
+#fill { width:0%; height:100%; background:#FF2D55; transition:0.1s; }
+
+/* Shake animation */
+.shake { animation: shakeWorld 0.1s infinite; }
+@keyframes shakeWorld { 0% { transform:translate(3px,3px);} 50% {transform:translate(-3px,-3px);} }
+</style>
+</head>
+<body>
+
+<div id="boot-screen">
+  <div style="font-size:10px;">BOOTING POOKIE_RPG_v5...</div>
+  <div class="loading-bar"><div id="fill"></div></div>
+</div>
+
+<div id="stage">
+  <div class="floor"></div>
+
+  <!-- Clouds -->
+  <div class="cloud" style="top:10%; animation-delay:0s;"></div>
+  <div class="cloud" style="top:25%; animation-delay:-15s;"></div>
+
+  <!-- Birds -->
+  <div class="bird" style="top:20%; left:0;">🕊️</div>
+  <div class="bird" style="top:30%; left:-10%;">🕊️</div>
+
+  <!-- Trees -->
+  <div class="tree" style="left:10%;"></div>
+  <div class="tree" style="right:10%;"></div>
+
+  <!-- Falling leaves -->
+  <div class="leaf" style="left:15%; animation-delay:0s;">🍂</div>
+  <div class="leaf" style="left:30%; animation-delay:1s;">🍁</div>
+  <div class="leaf" style="left:50%; animation-delay:2s;">🍂</div>
+  <div class="leaf" style="left:70%; animation-delay:3s;">🍁</div>
+
+  <!-- Characters -->
+  <div class="sprite" id="p-spr">
+    <div class="p-hair"></div>
+    <div class="p-head"><div class="p-eyes"><div class="p-eye"></div><div class="p-eye"></div></div></div>
+    <div class="p-body"></div>
+  </div>
+
+  <div class="sprite" id="j-spr">
+    <div class="j-hair"></div>
+    <div class="j-head"><div class="j-eyes"><div class="j-eye"></div><div class="j-eye"></div></div></div>
+    <div class="j-body"></div>
+  </div>
+
+  <!-- UI -->
+  <div id="ui">
+    <div class="msg" id="msg-box">POOKIE: "Look Juri! I found the Legendary Yams!"</div>
+    <div class="grid" id="btn-box">
+      <button onclick="bossBattle()" style="grid-column: span 2;">▶ APPROACH YAMS</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const msg=document.getElementById('msg-box');
+const btns=document.getElementById('btn-box');
+const ps=document.getElementById('p-spr');
+const js=document.getElementById('j-spr');
+const st=document.getElementById('stage');
+
+// BOOT LOADER
+let b=0;
+const loader=setInterval(()=>{
+  b=Math.min(b+5,100);
+  document.getElementById('fill').style.width=b+"%";
+  if(b>=100){ clearInterval(loader); document.getElementById('boot-screen').style.display='none'; }
+},40);
+
+// UI Helper
+function setUI(text, buttons){ msg.innerHTML=text; btns.innerHTML=buttons; }
+
+// Battle System
+function bossBattle(){
+  st.style.background="linear-gradient(#4b79a1,#283e51)";
+  setUI("EVIL GHOST: 'YOUR LOVE ENDS HERE!'", `<button onclick="fight()" style="grid-column: span 2;">▶ POOKIE: PROTECT JURI!</button>`);
+}
+
+function fight(){
+  setUI("POOKIE: 'NOT A CHANCE!'", "");
+  ps.style.left="40%";
+  setTimeout(()=>{ st.classList.add('shake'); },300);
+  setTimeout(()=>{
+    st.classList.remove('shake');
+    st.style.background="linear-gradient(#ff7f50,#ffc0cb)";
+    ps.style.left="15%";
+    setUI("POOKIE: 'I saved it. Juri... I have a question.'", `<button onclick="askQuestion()" style="grid-column: span 2;">▶ TALK TO POOKIE</button>`);
+  },1000);
+}
+
+function askQuestion(){
+  setUI("POOKIE: 'Juri... will you be my Valentine?'", 
+        `<button onclick="rebootSystem()">NO</button><button onclick="rebootSystem()">NO</button>`);
+}
+
+function rebootSystem(){
+  st.style.filter="grayscale(1)";
+  setUI("POOKIE: 'Wait... no? Error! Rebooting Meadow...'", `<button onclick="finalPhase()" style="grid-column: span 2;">▶ REBOOT REALITY</button>`);
+}
+
+function finalPhase(){
+  st.style.filter="none";
+  st.style.background="linear-gradient(var(--sky-gradient-start), var(--sky-gradient-end))";
+  renderFinalButtons(false);
+}
+
+function renderFinalButtons(isHovered){
+  const leftPos=Math.random()*70+10;
+  const topPos=Math.random()*70+10;
+  msg.innerHTML="POOKIE: 'Let's try that again! Will you be my Valentine?'";
+  btns.innerHTML=`
+    <button onclick="kiss()" style="${isHovered?'background:yellow':''}">▶ YES</button>
+    <button id="no-btn" onmouseover="renderFinalButtons(true)" style="position:fixed; left:${leftPos}vw; top:${topPos}vh;">NO</button>
+  `;
+}
+
+function kiss(){
+  ps.style.left="38%";
+  js.style.right="38%";
+  setTimeout(()=>{
+    setUI("POOKIE: 'YES! I am now the luckiest boyfriend ever!' <br><br> *They share a sweet kiss!*", 
+          `<button onclick="location.reload()" style="grid-column: span 2;">❤ LOVE FOREVER ❤</button>`);
+    rainHearts();
+  },600);
+}
+
+function rainHearts(){
+  setInterval(()=>{
+    const h=document.createElement('div');
+    h.innerHTML=Math.random()>0.5?"🪻":"💖";
+    h.style.position='fixed';
+    h.style.left=Math.random()*100+'vw';
+    h.style.bottom='-50px';
+    h.style.fontSize='30px';
+    h.style.pointerEvents='none';
+    h.style.transition='4s linear';
+    document.body.appendChild(h);
+    setTimeout(()=>h.style.bottom='110vh',50);
+    setTimeout(()=>h.remove(),4000);
+  },100);
+}
+</script>
+</body>
+</html>
